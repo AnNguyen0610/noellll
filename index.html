@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Christmas - Noel Tree</title>
+  <title>Merry Christmas - Thanh Tâm</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -67,9 +67,8 @@
     const speedSel = document.getElementById("speedSel");
     const statusEl = document.getElementById("status");
 
-    // Hệ tọa độ giống turtle: gốc (0,0) ở giữa, y hướng lên trên
     const ORIGIN_X = canvas.width / 2;
-    const ORIGIN_Y = canvas.height * 0.66;
+    const ORIGIN_Y = canvas.height * 0.73;
     const deg2rad = (d) => (d * Math.PI) / 180;
 
     function createTurtle() {
@@ -119,11 +118,15 @@
             r, color: this.color
           });
         },
-        writeText(text) {
+        writeText(text, opts = {}) {
           this.ops.push({
             type: "text",
             x: this.x, y: this.y,
-            text, color: this.color
+            text,
+            color: opts.color || this.color,
+            font: opts.font || "bold 46px 'Comic Sans MS', cursive, sans-serif",
+            shadowColor: opts.shadowColor || "rgba(255, 60, 60, 0.55)",
+            shadowBlur: opts.shadowBlur ?? 14
           });
         }
       };
@@ -134,7 +137,7 @@
       const n = 100.0;
       const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 
-      // Ngôi sao đỉnh cây (giữ logic gốc)
+      // Ngôi sao đỉnh cây
       t.left(90);
       t.forward(3 * n);
       t.setColor("orange", "yellow");
@@ -170,7 +173,6 @@
       t.setWidth(1.6);
       t.backward(n * 4.8);
 
-      // Dùng depth 11 để vẫn giữ dáng cây dày đẹp nhưng không bị treo trình duyệt
       function tree(d, s) {
         if (d <= 0) return;
         t.forward(s);
@@ -187,7 +189,7 @@
       tree(11, n * 1.15);
       t.backward(n / 2);
 
-      // 200 chấm trang trí quanh gốc/tán
+      // 200 chấm trang trí
       for (let i = 0; i < 200; i++) {
         const a = 200 - 400 * Math.random();
         const b = 10 - 20 * Math.random();
@@ -204,11 +206,24 @@
         t.backward(b);
       }
 
-      // Chữ Merry Christmas
+      // Chữ Merry Christmas (trên hẳn ngôi sao)
       t.up();
-      t.setPos(0, 290);
-      t.setColor("red");
-      t.writeText("Merry Christmas");
+      t.setPos(0, 435);
+      t.writeText("Merry Christmas", {
+        color: "#ff3b3b",
+        font: "bold 46px 'Comic Sans MS', cursive, sans-serif",
+        shadowColor: "rgba(255, 60, 60, 0.6)",
+        shadowBlur: 14
+      });
+
+      // Lời chúc thêm ngay bên dưới, vẫn nằm trên ngôi sao
+      t.setPos(0, 385);
+      t.writeText("Giáng sinh vui vẻ Thanh Tâm", {
+        color: "#ffe49e",
+        font: "bold 30px 'Segoe UI', system-ui, sans-serif",
+        shadowColor: "rgba(255, 200, 90, 0.55)",
+        shadowBlur: 12
+      });
 
       // Bông tuyết 6 cánh
       t.setWidth(1.5);
@@ -280,11 +295,11 @@
         } else if (op.type === "text") {
           const [x, y] = toCanvas(op.x, op.y);
           ctx.save();
-          ctx.font = "bold 46px 'Comic Sans MS', cursive, sans-serif";
+          ctx.font = op.font;
           ctx.textAlign = "center";
           ctx.fillStyle = op.color;
-          ctx.shadowColor = "rgba(255, 60, 60, 0.55)";
-          ctx.shadowBlur = 14;
+          ctx.shadowColor = op.shadowColor;
+          ctx.shadowBlur = op.shadowBlur;
           ctx.fillText(op.text, x, y);
           ctx.restore();
         }
@@ -295,7 +310,6 @@
         lastTime = now;
 
         const speedMultiplier = parseFloat(speedSel.value);
-        // Càng nhỏ càng vẽ chậm như bút đang đi nét
         const opsPerSecond = 260 * speedMultiplier;
         accumulator += dt * opsPerSecond;
 
